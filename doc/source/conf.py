@@ -1076,7 +1076,26 @@ def resolve_pandas_toplevel_xref(app, env, node, contnode):
     )
 
 
+class _ExpectedMultipleTocParentsFilter(logging.Filter):
+    """Hide expected Sphinx INFO for API pages shared across class and topic toctrees.
+
+    Keeping both entries preserves the intended navigation paths; Sphinx chooses
+    one parent for breadcrumbs and logs that choice.
+    """
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return not (
+            record.name == "sphinx.sphinx.environment"
+            and record.levelno == logging.INFO
+            and getattr(record, "type", None) == "toc"
+            and getattr(record, "subtype", None) == "multiple_toc_parents"
+        )
+
+
 def setup(app) -> None:
+    logging.getLogger("sphinx.sphinx.environment").addFilter(
+        _ExpectedMultipleTocParentsFilter()
+    )
     app.connect("source-read", rstjinja)
     app.connect("autodoc-process-docstring", remove_flags_docstring)
     app.connect("autodoc-process-docstring", process_class_docstrings)
