@@ -383,7 +383,7 @@ default-environment = "docs"
 
 [tasks.docs-site-root]
 description = "Assemble site root files after a full HTML build"
-cmd = """python -c "from doc.make import build_site_root; build_site_root()" """
+cmd = "python doc/make.py"
 default-environment = "docs"
 
 [tasks.ci-test-nbconvert-doc-notebooks]

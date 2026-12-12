@@ -77,3 +77,7 @@ def build_site_root() -> None:
 </html>
 """
             )
+
+
+if __name__ == "__main__":
+    build_site_root()
