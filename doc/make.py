@@ -11,8 +11,8 @@ BUILD_PATH = os.path.join(DOC_PATH, "build")
 ROOT_PATH = os.path.join(DOC_PATH, "root")
 
 
-def build_site_root() -> None:
-    """Assemble files published separately from the versioned documentation."""
+def _validate_versions_json() -> None:
+    """Validate the versions file before publishing the site root."""
     # an invalid versions.json breaks the version switcher of all the
     # published versions of the documentation (GH#61573)
     versions_fname = os.path.join(ROOT_PATH, "versions.json")
@@ -24,6 +24,9 @@ def build_site_root() -> None:
                 f"Invalid {versions_fname}: {err}. Ensure it is valid JSON."
             ) from err
 
+
+def _copy_site_root_files() -> None:
+    """Copy files published separately from the versioned documentation."""
     root_build_path = os.path.join(BUILD_PATH, "root")
     redirects_build_path = os.path.join(BUILD_PATH, "redirects")
     shutil.rmtree(root_build_path, ignore_errors=True)
@@ -39,6 +42,10 @@ def build_site_root() -> None:
         os.path.join(root_build_path, "static", "img"),
     )
 
+
+def _write_site_root_redirects() -> None:
+    """Create redirects from site-root URLs to versioned documentation."""
+    redirects_build_path = os.path.join(BUILD_PATH, "redirects")
     pages = {"index": ""}
     for dirname, _, fnames in os.walk(SOURCE_PATH):
         for fname in fnames:
@@ -77,6 +84,13 @@ def build_site_root() -> None:
 </html>
 """
             )
+
+
+def build_site_root() -> None:
+    """Assemble files published separately from the versioned documentation."""
+    _validate_versions_json()
+    _copy_site_root_files()
+    _write_site_root_redirects()
 
 
 if __name__ == "__main__":
