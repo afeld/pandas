@@ -77,14 +77,3 @@ def build_site_root() -> None:
 </html>
 """
             )
-
-
-def postprocess_html() -> None:
-    """Remove stale files after an HTML build."""
-    zip_fname = os.path.join(BUILD_PATH, "html", "pandas.zip")
-    if os.path.exists(zip_fname):
-        os.remove(zip_fname)  # noqa: TID251
-
-
-if __name__ == "__main__":
-    postprocess_html()

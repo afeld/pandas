@@ -352,7 +352,7 @@ args = [
 ]
 cwd = "doc"
 env = { LC_ALL = "C", MPLBACKEND = "module://matplotlib.backends.backend_agg", PYTHONPATH = ".." }
-cmd = """rm -f build/html/pandas.zip && sphinx-build -M html source build -j {{ jobs }} {% if warnings_as_errors == 'true' %}-W{% endif %} && python make.py"""
+cmd = """rm -f build/html/pandas.zip && sphinx-build -M html source build -j {{ jobs }} {% if warnings_as_errors == 'true' %}-W{% endif %}"""
 default-environment = "docs"
 
 [tasks.docs-clean]

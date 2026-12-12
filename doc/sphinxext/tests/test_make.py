@@ -37,15 +37,3 @@ def test_build_site_root_creates_redirects(
     assert (build_path / "root" / "versions.json").exists()
     for name in ("maintainers.json", "releases.json", "pdeps.json"):
         assert (build_path / "root" / name).exists()
-
-
-def test_postprocess_removes_stale_zip(tmp_path: pathlib.Path, monkeypatch) -> None:
-    html_path = tmp_path / "html"
-    html_path.mkdir()
-    (html_path / "pandas.zip").touch()
-    monkeypatch.setattr(make, "BUILD_PATH", str(tmp_path))
-
-    make.postprocess_html()
-    assert not (html_path / "pandas.zip").exists()
-    assert not (tmp_path / "root").exists()
-    assert not (tmp_path / "redirects").exists()
