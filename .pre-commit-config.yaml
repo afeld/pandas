@@ -16,7 +16,8 @@ ci:
     autofix_prs: false
     autoupdate_schedule: monthly
     # manual stage hooks
-    skip: [pyright, mypy]
+    # pixi-to-conda needs pixi, which pre-commit.ci lacks, so GitHub Actions runs it
+    skip: [pyright, mypy, pixi-to-conda]
 repos:
 -   repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
@@ -232,6 +233,13 @@ repos:
             # `<type>obj` as opposed to `<type> obj`
             [a-zA-Z0-9*]>[ ]
         types: [cython]
+    -   id: pixi-to-conda
+        name: Export conda environment from pixi
+        language: system
+        entry: pixi workspace export conda-environment --environment dev --platform win-64 --name pandas-dev environment.yml
+        # win-64 is exported because it has every dependency the other platforms do, plus tzdata
+        files: ^(pixi\.toml|environment\.yml)$
+        pass_filenames: false
     -   id: pip-to-conda
         name: Generate pip dependency from conda
         language: python

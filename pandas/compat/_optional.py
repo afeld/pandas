@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     import types
 
 # Update install.rst, pixi.toml,
-# deps_minimum.toml & pyproject.toml when updating versions!
+# & pyproject.toml when updating versions!
 
 VERSIONS = {
     "adbc-driver-postgresql": "1.7.0",

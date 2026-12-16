@@ -1,127 +1,98 @@
-# Local development dependencies including docs building, website upload, ASV benchmark
 name: pandas-dev
 channels:
-  - conda-forge
+- conda-forge
+- nodefaults
 dependencies:
-  - python=3.12
-  - pip
-
-  # build dependencies
-  - versioneer
-  - cython>=3.2.4,<4
-  - meson>=1.7.0,<2
-  - meson-python>=0.18.0,<1
-
-  # test dependencies
-  - pytest>=8.3.4
-  - pytest-cov
-  - pytest-xdist>=3.6.1
-  - pytest-qt>=4.4.0
-  - pytest-localserver
-  - pyqt>=5.15.11
-  - coverage
-
-  # required dependencies
-  - python-dateutil
-  - numpy<3
-
-  # optional dependencies
-  - adbc-driver-postgresql>=1.7.0
-  - adbc-driver-sqlite>=1.7.0
-  - beautifulsoup4>=4.13.4
-  - bottleneck>=1.5.0
-  - fastparquet>=2024.11.0
-  - fsspec>=2025.7.0
-  - html5lib>=1.1
-  - gcsfs>=2025.7.0
-  - jinja2>=3.1.6
-  - lxml>=6.0.0
-  - matplotlib>=3.10.5
-  - numba>=0.61.2
-  - numexpr>=2.14.2
-  - openpyxl>=3.1.5
-  - odfpy>=1.4.1
-  - psycopg2>=2.9.10
-  # TMP avoid pyarrow 24.0 due to typing issues (https://github.com/apache/arrow/issues/49831)
-  - pyarrow>=16.0.0,!=24.*
-  - pyiceberg>=0.9.1
-  - pymysql>=1.1.1
-  - pyreadstat>=1.3.0
-  - pytables>=3.10.2
-  - python-calamine>=0.4.0
-  - pytz>=2020.1
-  - pyxlsb>=1.0.10
-  - s3fs>=2025.7.0
-  - scipy>=1.16.1
-  - sqlalchemy>=2.0.42
-  - tabulate>=0.10.0
-  - xarray>=2025.7.1
-  - xlrd>=2.0.2
-  - xlsxwriter>=3.2.5
-  - zstandard>=0.23.0
-
-  # downstream packages
-  - dask-core
-  - seaborn-base
-  - ipython
-
-  # Mocking s3 tests
-  - moto
-
-  # benchmarks
-  - asv>=0.6.6
-  - py-rattler
-
-  ## The compiler packages are meta-packages and install the correct compiler (activation) packages on the respective platforms.
-  - c-compiler
-  - cxx-compiler
-
-  # code checks
-  - mypy=2.4.0  # pre-commit uses locally installed mypy
-  - tokenize-rt  # scripts/check_for_inconsistent_pandas_namespace.py
-  - pre-commit>=4.2.0
-
-  # documentation
-  - gitpython  # obtain contributors from git for whatsnew
-  - natsort  # DataFrame.sort_values doctest
-  - pickleshare  # Needed for IPython Sphinx directive in the docs GH#60429
-  - numpydoc
-  - pydata-sphinx-theme=0.25.0
-  - pytest-cython>=0.4.0  # doctest
-  - sphinx
-  - sphinx-design>=0.8.0
-  - sphinx-copybutton
-  - sphinxext-rediraffe
-
-  # static typing
-  - scipy-stubs
-  - types-python-dateutil
-  - types-pymysql
-  - types-pytz
-  - types-pyyaml
-
-  # documentation (jupyter notebooks)
-  - nbconvert>=7.11.0
-  - nbsphinx
-  - pandoc
-  - ipywidgets
-  - nbformat
-  - notebook>=7.0.6
-  - ipykernel
-
-  # documentation: website pages
-  # - jinja2  # already listed in optional dependencies, but documented here for reference
-  - myst-parser
-  - feedparser
-  - pyyaml
-  - requests
-
-  # documentation: interactive REPL
-  # see the following links for more context:
-  # 1. https://jupyterlite-pyodide-kernel.readthedocs.io/en/stable/#compatibility
-  # 2. https://pyodide.org/en/stable/usage/packages-in-pyodide.html
-  - jupyterlite-core
-  - jupyterlite-pyodide-kernel
-
-  - pip:
-      - tzdata>=2023.3
+- python 3.14.*
+- numpy >=2.0.2,<3
+- c-compiler *
+- cxx-compiler *
+- pytest >=8.3.4
+- pytest *
+- pytest-xdist >=3.6.1
+- pytest-cov >=7.0.0
+- ipython *
+- pytest-localserver >=0.9.0
+- boto3 >=1.40.46
+- botocore >=1.40.46
+- pytest-qt >=4.4.0
+- pyqt >=5.15.11
+- qtpy >=2.4.3
+- pyarrow >=16.0.0
+- pyarrow 25.*
+- adbc-driver-postgresql >=1.7.0
+- adbc-driver-sqlite >=1.7.0
+- beautifulsoup4 >=4.13.4
+- blosc >=1.21.3
+- bottleneck >=1.5.0
+- fsspec >=2025.7.0
+- html5lib >=1.1
+- gcsfs >=2025.7.0
+- jinja2 >=3.1.6
+- jinja2 *
+- lxml >=6.0.0
+- matplotlib >=3.10.5
+- numba >=0.61.2
+- numexpr >=2.14.2
+- odfpy >=1.4.1
+- openpyxl >=3.1.5
+- psycopg2 >=2.9.10
+- pymysql >=1.1.1
+- pyreadstat >=1.3.0
+- pytables >=3.10.2
+- python-calamine >=0.4.0
+- pytz >=2020.1
+- pyxlsb >=1.0.10
+- s3fs >=2025.7.0
+- scipy >=1.16.1
+- sqlalchemy >=2.0.42
+- tabulate >=0.10.0
+- xarray >=2025.7.1
+- xlrd >=2.0.2
+- xlsxwriter >=3.2.5
+- zstandard >=0.23.0
+- fastparquet >=2024.11.0
+- pyiceberg >=0.9.1
+- asv >=0.6.6
+- py-rattler *
+- pytest-cython >=0.4.0
+- natsort *
+- tokenize-rt *
+- pyyaml *
+- pre-commit >=4.2.0
+- mypy ==2.4.0
+- scipy-stubs *
+- types-python-dateutil *
+- types-pymysql *
+- types-pytz *
+- types-pyyaml *
+- gitpython *
+- ipykernel *
+- ipywidgets *
+- nbconvert >=7.11.0
+- nbformat *
+- nbsphinx *
+- numpydoc *
+- pandoc *
+- seaborn *
+- setuptools *
+- sphinx *
+- sphinx-design >=0.8.0
+- sphinx-copybutton *
+- pydata-sphinx-theme ==0.25.0
+- feedparser *
+- jupyterlite-core *
+- jupyterlite-pyodide-kernel *
+- myst-parser *
+- packaging *
+- pygments *
+- requests *
+- sphinxext-rediraffe *
+- versioneer >=0.29
+- cython >=3.2.4,<4.0.0a0
+- meson >=1.7.0,<2
+- meson-python >=0.19.0,<1
+- pip >=26
+- pkg-config *
+- python-dateutil >=2.9.0
+- tzdata >=2023.3

@@ -90,6 +90,10 @@ jobs:
     - name: Typing Checks
       run: pixi run ci-typing
 
+    - name: Check environment.yml matches pixi.toml
+      run: pixi run --environment typing pre-commit run pixi-to-conda --all-files --show-diff-on-failure
+      if: ${{ !cancelled() }}
+
   asv-benchmarks:
     name: ASV Benchmarks
     runs-on: ubuntu-26.04

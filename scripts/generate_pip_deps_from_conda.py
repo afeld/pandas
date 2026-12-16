@@ -15,54 +15,37 @@ Usage:
 
 import argparse
 import pathlib
-import re
 import sys
 
 import yaml
 
-EXCLUDE = {"python", "c-compiler", "cxx-compiler"}
-REMAP_VERSION = {"tzdata": "2023.3"}
+# blosc and pkg-config are C packages with no PyPI package of the same name
+EXCLUDE = {"python", "c-compiler", "cxx-compiler", "blosc", "pkg-config"}
 CONDA_TO_PIP = {
     "versioneer": "versioneer[toml]",
     "meson": "meson[ninja]",
     "pytables": "tables",
     "psycopg2": "psycopg2-binary",
-    "dask-core": "dask",
-    "seaborn-base": "seaborn",
     "sqlalchemy": "SQLAlchemy",
     "pyqt": "PyQt5",
 }
 
 
-def conda_package_to_pip(package: str):
+def conda_package_to_pip(dependency: str) -> str | None:
     """
-    Convert a conda package to its pip equivalent.
+    Convert a conda dependency, as ``pixi workspace export`` writes it, to pip.
 
-    In most cases they are the same, those are the exceptions:
-    - Packages that should be excluded (in `EXCLUDE`)
-    - Packages that should be renamed (in `CONDA_TO_PIP`)
-    - A package requiring a specific version, in conda is defined with a single
-      equal (e.g. ``pandas=1.0``) and in pip with two (e.g. ``pandas==1.0``)
+    The input is a name and a version spec separated by a space, such as
+    ``pytables >=3.10.2``. Returns None for packages in `EXCLUDE`.
     """
-    package = re.sub("(?<=[^<>~!])=", "==", package).strip()
-
-    for compare in ("<=", ">=", "=="):
-        if compare in package:
-            pkg, version = package.split(compare)
-            if pkg in EXCLUDE:
-                return
-            if pkg in REMAP_VERSION:
-                return "".join((pkg, compare, REMAP_VERSION[pkg]))
-            if pkg in CONDA_TO_PIP:
-                return "".join((CONDA_TO_PIP[pkg], compare, version))
-
-    if package in EXCLUDE:
-        return
-
-    if package in CONDA_TO_PIP:
-        return CONDA_TO_PIP[package]
-
-    return package
+    name, _, spec = dependency.partition(" ")
+    if name in EXCLUDE:
+        return None
+    if spec == "*":
+        spec = ""
+    elif spec[:1].isdigit():
+        spec = f"=={spec}"
+    return CONDA_TO_PIP.get(name, name) + spec
 
 
 def generate_pip_from_conda(
@@ -104,7 +87,7 @@ def generate_pip_from_conda(
 
     header = (
         f"# This file is auto-generated from {conda_path.name}, do not modify.\n"
-        "# See that file for comments about the need/usage of each dependency.\n\n"
+        "# See pixi.toml for comments about the need/usage of each dependency.\n\n"
     )
     pip_content = header + "\n".join(pip_deps) + "\n"
 

@@ -158,7 +158,7 @@ features = ["py315", "numpy", "test-base", "pyarrow", "optional-dependencies", "
 pytest-cython = ">=0.4.0"
 natsort = "*" # DataFrame.sort_values doctest
 tokenize-rt = "*" # scripts/check_for_inconsistent_pandas_namespace.py
-pyyaml = "*" # scripts/tests/test_validate_min_versions_in_sync.py
+pyyaml = "*" # scripts/validate_test_dependencies.py
 
 [environments.typing]
 features = ["py313", "numpy", "test-base", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler", "typing"]

@@ -5,7 +5,6 @@ Check pandas required and optional dependencies are synced across:
 pixi.toml
 pandas/compat/_optional.py
 pyproject.toml
-environment.yml
 
 TODO: doc/source/getting_started/install.rst
 
@@ -24,22 +23,17 @@ from typing import (
     Any,
 )
 
-import yaml
-
 if TYPE_CHECKING:
     from collections.abc import (
         Mapping,
         Sequence,
     )
 
-from scripts.generate_pip_deps_from_conda import CONDA_TO_PIP
-
 BASE_PATH = pathlib.Path(__file__).parents[1]
 DOC_PATH = (BASE_PATH / "doc/source/getting_started/install.rst").resolve()
 PIXI_PATH = (BASE_PATH / "pixi.toml").resolve()
 CODE_PATH = (BASE_PATH / "pandas/compat/_optional.py").resolve()
 PYPROJECT_PATH = (BASE_PATH / "pyproject.toml").resolve()
-ENV_PATH = BASE_PATH / "environment.yml"
 EXCLUDE_DEPS = {"blosc", "tzdata", "pyqt", "pyqt5"}
 ADDITIONAL_PIXI_OPTIONAL_DEPENDENCIES = {
     ("feature", "optional-dependencies-no-py315", "dependencies"): None,
@@ -57,32 +51,6 @@ import version
 sys.modules["pandas.util.version"] = version
 sys.modules["pandas.util._exceptions"] = _exceptions
 import _optional
-
-
-def pin_min_versions_to_environment_yml() -> int:
-    """
-    Pin minimum versions to environment.yml dependencies.
-
-    Pip dependencies are not pinned.
-    """
-    toml_dependencies = {}
-    with open(PYPROJECT_PATH, "rb") as toml_f:
-        toml_dependencies = tomllib.load(toml_f)
-    ret = 0
-    with open(ENV_PATH, encoding="utf-8") as yaml_f:
-        yaml_start_data = yaml_f.read()
-    yaml_file = yaml.safe_load(yaml_start_data)
-    yaml_dependencies = yaml_file["dependencies"]
-    yaml_map = get_yaml_map_from(yaml_dependencies)
-    toml_map = get_toml_map_from(toml_dependencies)
-    yaml_result_data = pin_min_versions_to_yaml_file(
-        yaml_map, toml_map, yaml_start_data
-    )
-    if yaml_result_data != yaml_start_data:
-        with open(ENV_PATH, "w", encoding="utf-8") as f:
-            f.write(yaml_result_data)
-        ret |= 1
-    return ret
 
 
 def _strip_extra_specifiers(version: str) -> str:
@@ -120,105 +88,6 @@ def get_toml_map_from(toml_dic: dict[str, Any]) -> dict[str, str]:
                 f"extras: {toml_deps[toml_package]} and {toml_version}"
             )
     return toml_deps
-
-
-def get_operator_from(dependency: str) -> str | None:
-    if "!=" in dependency:
-        operator = "!="
-    elif "<=" in dependency:
-        operator = "<="
-    elif ">=" in dependency:
-        operator = ">="
-    elif "=" in dependency:
-        operator = "="
-    elif ">" in dependency:
-        operator = ">"
-    elif "<" in dependency:
-        operator = "<"
-    else:
-        operator = None
-    return operator
-
-
-def get_yaml_map_from(
-    yaml_dic: list[str | dict[str, list[str]]],
-) -> dict[str, list[str] | None]:
-    yaml_map: dict[str, list[str] | None] = {}
-    for dependency in yaml_dic:
-        if isinstance(dependency, dict) or dependency in yaml_map:
-            continue
-        search_text = str(dependency)
-        operator = get_operator_from(search_text)
-        if "," in dependency:
-            yaml_dependency, yaml_version1 = search_text.split(",")
-            operator = get_operator_from(yaml_dependency)
-            assert operator is not None
-            yaml_package, yaml_version2 = yaml_dependency.split(operator)
-            yaml_version2 = operator + yaml_version2
-            yaml_map[yaml_package] = [yaml_version1, yaml_version2]
-        elif operator is not None:
-            yaml_package, yaml_version = search_text.split(operator)
-            yaml_version = operator + yaml_version
-            yaml_map[yaml_package] = [yaml_version]
-        else:
-            yaml_package, yaml_version = search_text.strip(), None
-            yaml_map[yaml_package] = yaml_version
-    return yaml_map
-
-
-def clean_version_list(
-    yaml_versions: list[str], toml_version: version.Version
-) -> list[str]:
-    for i in range(len(yaml_versions)):
-        yaml_version = yaml_versions[i].strip()
-        operator = get_operator_from(yaml_version)
-        assert operator is not None
-        if operator == "!=":
-            continue
-        if "<=" in operator or ">=" in operator:
-            yaml_version = yaml_version[2:]
-        else:
-            yaml_version = yaml_version[1:]
-        yaml_version = version.parse(yaml_version)
-        if yaml_version < toml_version:
-            yaml_versions[i] = "-" + str(yaml_version)
-        elif yaml_version >= toml_version:
-            if ">" in operator:
-                yaml_versions[i] = "-" + str(yaml_version)
-    return yaml_versions
-
-
-def pin_min_versions_to_yaml_file(
-    yaml_map: dict[str, list[str] | None], toml_map: dict[str, str], yaml_file_data: str
-) -> str:
-    data = yaml_file_data
-    for yaml_package, yaml_versions in yaml_map.items():
-        old_dep = yaml_package
-        if yaml_versions is not None:
-            old_dep = old_dep + ", ".join(yaml_versions)
-        if CONDA_TO_PIP.get(yaml_package, yaml_package) in toml_map:
-            min_dep = toml_map[CONDA_TO_PIP.get(yaml_package, yaml_package)]
-        elif yaml_package in toml_map:
-            min_dep = toml_map[yaml_package]
-        else:
-            continue
-        if yaml_versions is None:
-            new_dep = old_dep + ">=" + min_dep
-            data = data.replace(old_dep, new_dep, 1)
-            continue
-        toml_version = version.parse(min_dep)
-        yaml_versions_list = clean_version_list(yaml_versions, toml_version)
-        cleaned_yaml_versions = [x for x in yaml_versions_list if "-" not in x]
-        new_dep = yaml_package
-        for clean_yaml_version in cleaned_yaml_versions:
-            new_dep += clean_yaml_version + ", "
-        operator = get_operator_from(new_dep)
-        if operator != "=":
-            new_dep += ">=" + min_dep
-        else:
-            new_dep = new_dep[:-2]
-        data = data.replace(old_dep, new_dep)
-    return data
 
 
 def get_versions_from_code() -> dict[str, str]:
@@ -344,7 +213,6 @@ def get_versions_from_toml() -> dict[str, str]:
 
 def main() -> int:
     ret = 0
-    ret |= pin_min_versions_to_environment_yml()
     with open(PIXI_PATH, encoding="utf-8") as f:
         _, ci_optional = get_versions_from_ci(f.readlines())
     code_optional = get_versions_from_code()
