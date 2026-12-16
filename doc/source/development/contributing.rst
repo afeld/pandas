@@ -486,16 +486,6 @@ If using :ref:`conda <contributing.conda>`, run:
     conda activate pandas-dev
     conda env update -f environment.yml --prune
 
-If using :ref:`pip <contributing.pip>` , do:
-
-.. code-block:: shell
-
-    git checkout main
-    git fetch upstream
-    git merge upstream/main
-    # activate the virtual environment based on your platform
-    python -m pip install --upgrade -r requirements-dev.txt
-
 Tips for a successful pull request
 ==================================
 

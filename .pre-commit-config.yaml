@@ -232,13 +232,6 @@ repos:
             # `<type>obj` as opposed to `<type> obj`
             [a-zA-Z0-9*]>[ ]
         types: [cython]
-    -   id: pip-to-conda
-        name: Generate pip dependency from conda
-        language: python
-        entry: python scripts/generate_pip_deps_from_conda.py
-        files: ^(environment.yml|requirements-dev.txt)$
-        pass_filenames: false
-        additional_dependencies: [pyyaml]
     -   id: title-capitalization
         name: Validate correct capitalization among titles in documentation
         entry: python scripts/validate_rst_title_capitalization.py

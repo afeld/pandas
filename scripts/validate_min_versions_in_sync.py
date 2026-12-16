@@ -32,8 +32,6 @@ if TYPE_CHECKING:
         Sequence,
     )
 
-from scripts.generate_pip_deps_from_conda import CONDA_TO_PIP
-
 BASE_PATH = pathlib.Path(__file__).parents[1]
 DOC_PATH = (BASE_PATH / "doc/source/getting_started/install.rst").resolve()
 PIXI_PATH = (BASE_PATH / "pixi.toml").resolve()
@@ -41,6 +39,8 @@ CODE_PATH = (BASE_PATH / "pandas/compat/_optional.py").resolve()
 PYPROJECT_PATH = (BASE_PATH / "pyproject.toml").resolve()
 ENV_PATH = BASE_PATH / "environment.yml"
 EXCLUDE_DEPS = {"blosc", "tzdata", "pyqt", "pyqt5"}
+# Packages that pyproject.toml lists under a different name than conda
+CONDA_TO_PIP = {"pyqt": "PyQt5", "pytables": "tables", "sqlalchemy": "SQLAlchemy"}
 ADDITIONAL_PIXI_OPTIONAL_DEPENDENCIES = {
     ("feature", "optional-dependencies-no-py315", "dependencies"): None,
     ("feature", "pyarrow", "dependencies"): None,
@@ -63,7 +63,7 @@ def pin_min_versions_to_environment_yml() -> int:
     """
     Pin minimum versions to environment.yml dependencies.
 
-    Pip dependencies are not pinned.
+    Dependencies in its ``pip`` section are not pinned.
     """
     toml_dependencies = {}
     with open(PYPROJECT_PATH, "rb") as toml_f:

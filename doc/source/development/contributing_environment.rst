@@ -85,6 +85,15 @@ Before proceeding:
 * Make sure that you have :ref:`cloned the repository <contributing.forking>`
 * ``cd`` to the pandas source directory you just created with the clone command
 
+.. note::
+   Creating a development environment with pip and ``virtualenv`` is no longer supported. Use conda or pixi instead, because:
+
+   * They can install tools that aren't Python packages, such as compilers.
+   * pixi locks package versions, so you can reproduce the environments that CI uses.
+   * Each additional setup method means another list of dependencies and set of instructions to keep up to date.
+
+   This only affects how the environment is created. You still use pip to :ref:`build and install pandas <contributing.build>` inside it, and you can still install released versions of pandas with pip.
+
 .. _contributing.conda:
 
 Option 1: using conda (recommended)
@@ -98,69 +107,9 @@ Option 1: using conda (recommended)
    conda env create --file environment.yml
    conda activate pandas-dev
 
-.. _contributing.pip:
-
-Option 2: using pip
-~~~~~~~~~~~~~~~~~~~
-
-You'll need to have at least the :ref:`minimum Python version <install.version>` that pandas supports.
-
-**Unix**/**macOS with virtualenv**
-
-.. code-block:: bash
-
-   # Create a virtual environment
-   # Use an ENV_DIR of your choice. We'll use ~/virtualenvs/pandas-dev
-   # Any parent directories should already exist
-   python3 -m venv ~/virtualenvs/pandas-dev
-
-   # Activate the virtualenv
-   . ~/virtualenvs/pandas-dev/bin/activate
-
-   # Install the build dependencies
-   python -m pip install -r requirements-dev.txt
-
-**Unix**/**macOS with pyenv**
-
-Consult the `docs <https://github.com/pyenv/pyenv>`_ for setting up pyenv.
-
-.. code-block:: bash
-
-   # Create a virtual environment
-   # Use an ENV_DIR of your choice. We'll use ~/.pyenv/versions/pandas-dev
-   pyenv virtualenv 3.12 pandas-dev
-
-   # Activate the virtualenv
-   pyenv activate pandas-dev
-
-   # Now install the build dependencies in the cloned pandas repo
-   python -m pip install -r requirements-dev.txt
-
-**Windows**
-
-Below is a brief overview on how to set-up a virtual environment with Powershell
-under Windows. For details please refer to the
-`official virtualenv user guide <https://virtualenv.pypa.io/en/latest/how-to/usage.html#activate-a-virtual-environment>`__.
-
-Use an ENV_DIR of your choice. We'll use ``~\\virtualenvs\\pandas-dev`` where
-``~`` is the folder pointed to by either ``$env:USERPROFILE`` (Powershell) or
-``%USERPROFILE%`` (cmd.exe) environment variable. Any parent directories
-should already exist.
-
-.. code-block:: powershell
-
-   # Create a virtual environment
-   python -m venv $env:USERPROFILE\virtualenvs\pandas-dev
-
-   # Activate the virtualenv. Use activate.bat for cmd.exe
-   ~\virtualenvs\pandas-dev\Scripts\Activate.ps1
-
-   # Install the build dependencies
-   python -m pip install -r requirements-dev.txt
-
 .. _contributing.pixi:
 
-Option 3: using pixi
+Option 2: using pixi
 ~~~~~~~~~~~~~~~~~~~~
 
 pandas CI creates its environments with `pixi <https://pixi.prefix.dev/latest/>`_ from
@@ -182,6 +131,8 @@ of a CI job.
 
    # Or activate the environment and use it as usual
    pixi shell -e py313
+
+.. _contributing.build:
 
 Step 3: build and install pandas
 --------------------------------
