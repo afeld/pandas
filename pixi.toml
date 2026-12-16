@@ -53,7 +53,8 @@ pytest-localserver = ">=0.9.0"
 boto3 = ">=1.40.46"
 botocore = ">=1.40.46"
 
-[feature.test-clipboard]
+# Kept apart from test-clipboard so that contributors' environments can open windows
+[feature.headless]
 activation = { env = { QT_QPA_PLATFORM = "offscreen" } }
 
 [feature.test-clipboard.dependencies]
@@ -104,14 +105,16 @@ pyiceberg = ">=0.9.1"
 # Test latest N releases of pyarrow and numpy across the tested Python versions
 # The latest Python release should test the latest pyarrow and numpy version (unpinned)
 [environments]
-py312 = { features = ["py312", "test-base", "test-clipboard", "test-network", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"], dependencies = { numpy = "2.2.*", pyarrow = "23.*" } }
-py313 = { features = ["py313", "test-base", "test-clipboard", "test-network", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"], dependencies = { numpy = "2.3.*", pyarrow = "24.*" } }
-py314 = { features = ["py314", "test-base", "test-clipboard", "test-network", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"], dependencies = { numpy = "2.4.*", pyarrow = "25.*" } }
+# Everything a contributor needs. environment.yml is exported from this one
+dev = { features = ["py314", "numpy", "default-compiler", "test-base", "test-network", "test-clipboard", "pyarrow", "optional-dependencies", "optional-dependencies-no-py315", "asv", "doctests", "typing", "docs"] }
+py312 = { features = ["py312", "test-base", "test-clipboard", "headless", "test-network", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"], dependencies = { numpy = "2.2.*", pyarrow = "23.*" } }
+py313 = { features = ["py313", "test-base", "test-clipboard", "headless", "test-network", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"], dependencies = { numpy = "2.3.*", pyarrow = "24.*" } }
+py314 = { features = ["py314", "test-base", "test-clipboard", "headless", "test-network", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"], dependencies = { numpy = "2.4.*", pyarrow = "25.*" } }
 py315 = { features = ["py315", "numpy", "test-base", "test-network", "pyarrow", "optional-dependencies", "default-compiler"] }
-no-pyarrow = { features = ["py314", "numpy", "test-base", "test-clipboard", "test-network", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"] }
+no-pyarrow = { features = ["py314", "numpy", "test-base", "test-clipboard", "headless", "test-network", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"] }
 
 [environments.minimum-versions]
-features = ["py312", "numpy", "test-base", "test-clipboard", "test-network", "pyarrow", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"]
+features = ["py312", "numpy", "test-base", "test-clipboard", "headless", "test-network", "pyarrow", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"]
 solve-strategy = "lowest-direct"
 
 [environments.py314-freethreading]
@@ -142,25 +145,25 @@ pyyaml = "*"
 xarray = ">=2025.7.1"
 
 [environments.asv]
-features = ["py315", "numpy", "pyarrow", "optional-dependencies", "default-compiler"]
+features = ["py315", "numpy", "pyarrow", "optional-dependencies", "default-compiler", "asv"]
 
-[environments.asv.dependencies]
+[feature.asv.dependencies]
 asv = ">=0.6.6"
 py-rattler = "*"  # for environment_type in asv.conf.json
 
 [environments.doctests]
-features = ["py315", "numpy", "test-base", "pyarrow", "optional-dependencies", "default-compiler"]
+features = ["py315", "numpy", "test-base", "pyarrow", "optional-dependencies", "default-compiler", "doctests"]
 
-[environments.doctests.dependencies]
+[feature.doctests.dependencies]
 pytest-cython = ">=0.4.0"
 natsort = "*" # DataFrame.sort_values doctest
 tokenize-rt = "*" # scripts/check_for_inconsistent_pandas_namespace.py
 pyyaml = "*" # scripts/tests/test_validate_min_versions_in_sync.py
 
 [environments.typing]
-features = ["py313", "numpy", "test-base", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler"]
+features = ["py313", "numpy", "test-base", "optional-dependencies", "optional-dependencies-no-py315", "default-compiler", "typing"]
 
-[environments.typing.dependencies]
+[feature.typing.dependencies]
 # To avoid pyarrow=24 for typing
 pyarrow = "25.*"
 pre-commit = ">=4.2.0"
@@ -173,9 +176,9 @@ types-pytz = "*"
 types-PyYAML = "*"
 
 [environments.docs]
-features = ["py315", "numpy", "pyarrow", "optional-dependencies", "default-compiler"]
+features = ["py315", "numpy", "pyarrow", "optional-dependencies", "default-compiler", "docs"]
 
-[environments.docs.dependencies]
+[feature.docs.dependencies]
 gitpython = "*" # obtain contributors from git for whatsnew
 ipykernel = "*" # used in doc/source/user_guide/style.ipynb
 ipywidgets = "*" # used in doc/source/user_guide/style.ipynb
